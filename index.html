@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<title>Payroll Cards</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Payroll">
+<meta name="theme-color" content="#0a84ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<style>
+:root {
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --text: #000;
+  --muted: #8e8e93;
+  --accent: #0a84ff;
+  --good: #34c759;
+  --bad: #ff3b30;
+  --warn: #ff9f0a;
+  --border: rgba(0,0,0,0.08);
+  --shadow: 0 2px 14px rgba(0,0,0,0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000;
+    --card: #1c1c1e;
+    --text: #fff;
+    --border: rgba(255,255,255,0.1);
+    --shadow: 0 2px 14px rgba(0,0,0,0.5);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; overscroll-behavior: none; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  font-size: 14px;
+  color: var(--muted);
+  min-height: 50px;
+}
+.header .title { font-weight: 600; color: var(--text); font-size: 17px; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 18px;
+  background: var(--card); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer; color: var(--text);
+  font-family: inherit;
+}
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 20px 20px;
+  min-height: 0;
+}
+.card-container {
+  flex: 1;
+  perspective: 1400px;
+  display: flex;
+  margin-bottom: 20px;
+  min-height: 0;
+}
+.card {
+  flex: 1;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+.card.flipped { transform: rotateY(180deg); }
+.face {
+  position: absolute; inset: 0;
+  background: var(--card);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  padding: 28px 26px;
+  display: flex;
+  flex-direction: column;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.face.front {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.face.back {
+  transform: rotateY(180deg);
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+.term {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.tap-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 28px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+.term-back {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+}
+.def {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.diff-pill {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 14px;
+}
+.face.front .diff-pill { align-self: center; margin-bottom: 18px; }
+.diff-1 { background: rgba(52, 199, 89, 0.17); color: var(--good); }
+.diff-2 { background: rgba(255, 159, 10, 0.17); color: var(--warn); }
+.diff-3 { background: rgba(255, 59, 48, 0.17); color: var(--bad); }
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.btn {
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  padding: 17px;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 600;
+  font-family: inherit;
+  color: white;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.3; cursor: default; }
+.btn.bad { background: var(--bad); }
+.btn.good { background: var(--good); }
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 40px 20px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Settings / sub-views */
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.section-label {
+  margin: 22px 4px 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.section-label:first-child { margin-top: 4px; }
+.group {
+  background: var(--card);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.row {
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 16px;
+  min-height: 44px;
+}
+.row:last-child { border-bottom: none; }
+.row .muted { color: var(--muted); }
+.toggle {
+  width: 51px; height: 31px; border-radius: 16px;
+  background: rgba(120,120,128,0.32);
+  position: relative;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle::after {
+  content: '';
+  width: 27px; height: 27px;
+  border-radius: 14px;
+  background: white;
+  position: absolute;
+  top: 2px; left: 2px;
+  transition: transform 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+}
+.toggle.on { background: var(--good); }
+.toggle.on::after { transform: translateX(20px); }
+.danger { color: var(--bad); }
+.problem-name { font-weight: 600; font-size: 16px; }
+.problem-stats { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.problem-acc {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(255,59,48,0.14);
+  color: var(--bad);
+}
+.problem-acc.ok { background: rgba(255,159,10,0.14); color: var(--warn); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const TERMS = [
+  // Beginner
+  { id: 1, term: 'Gross Pay', def: 'Total compensation an employee earns before any taxes or deductions are taken out. The starting point on every paycheck.', diff: 1 },
+  { id: 2, term: 'Net Pay', def: "Take-home pay — what actually lands in the employee's bank account after all taxes and deductions are subtracted from gross pay.", diff: 1 },
+  { id: 3, term: 'Pay Period', def: 'The recurring window of work time covered by a single paycheck (e.g., the two weeks ending last Friday).', diff: 1 },
+  { id: 4, term: 'Pay Frequency', def: 'How often employees are paid: weekly (52/yr), biweekly (26), semi-monthly (24), or monthly (12). Different from pay period.', diff: 1 },
+  { id: 5, term: 'W-2', def: 'Annual IRS form an employer issues to each employee summarizing total wages and taxes withheld for the year. Due to employees by January 31.', diff: 1 },
+  { id: 6, term: 'W-4', def: 'IRS form an employee fills out to tell the employer how much federal income tax to withhold from each paycheck.', diff: 1 },
+  { id: 7, term: 'I-9', def: "USCIS form verifying an employee's identity and legal authorization to work in the U.S. Required for every new hire within 3 business days.", diff: 1 },
+  { id: 8, term: '1099-NEC', def: 'IRS form issued to non-employee independent contractors paid $600+ in a year for services. Replaced 1099-MISC for contractor pay starting in 2020.', diff: 1 },
+  { id: 9, term: 'Direct Deposit', def: "Electronic transfer of net pay directly into the employee's bank account via the ACH network. The dominant payment method in U.S. payroll today.", diff: 1 },
+  { id: 10, term: 'FLSA', def: 'Fair Labor Standards Act — the federal law setting minimum wage, overtime, recordkeeping, and child-labor rules. The foundation of most U.S. wage rules.', diff: 1 },
+  { id: 11, term: 'Exempt', def: 'A salaried employee not entitled to overtime under FLSA. Must meet both a salary threshold and a duties test (executive, administrative, professional, etc.).', diff: 1 },
+  { id: 12, term: 'Non-exempt', def: 'An employee entitled to overtime pay (1.5× regular rate) for hours worked over 40 in a workweek. Most hourly employees fall here.', diff: 1 },
+  { id: 13, term: 'Overtime (OT)', def: '1.5× the regular rate of pay for hours worked over 40 in a workweek under federal law. Some states (notably CA) require daily overtime as well.', diff: 1 },
+  { id: 14, term: 'Withholding', def: "The portion of an employee's wages the employer holds back from each paycheck and remits to tax authorities on the employee's behalf.", diff: 1 },
+  { id: 15, term: 'Pre-tax Deduction', def: 'A deduction taken from gross pay BEFORE income tax is calculated, lowering taxable wages. Examples: traditional 401(k), most health insurance premiums, HSA.', diff: 1 },
+  { id: 16, term: 'Post-tax Deduction', def: "A deduction taken AFTER taxes are calculated, so it doesn't reduce taxable wages. Examples: Roth 401(k), garnishments, union dues.", diff: 1 },
+  { id: 17, term: 'YTD', def: 'Year-to-Date — cumulative totals from January 1 through the current pay period. Shown on every pay stub for wages, taxes, and deductions.', diff: 1 },
+  { id: 18, term: 'EIN / FEIN', def: '(Federal) Employer Identification Number — the IRS-assigned 9-digit ID for a business, formatted XX-XXXXXXX. The employer\'s equivalent of an SSN.', diff: 1 },
+  { id: 19, term: 'Pay Stub', def: 'Itemized statement accompanying a paycheck showing earnings, taxes, deductions, and YTD totals. Required content varies by state.', diff: 1 },
+  { id: 20, term: 'PTO Accrual', def: 'Paid Time Off earned over time, typically based on hours worked or years of service — opposite of granting a lump sum at the start of the year.', diff: 1 },
+
+  // Intermediate
+  { id: 21, term: 'FICA', def: 'Federal Insurance Contributions Act — combined Social Security (6.2%) and Medicare (1.45%) tax. Both employee AND employer pay it (employer matches).', diff: 2 },
+  { id: 22, term: 'Social Security / OASDI', def: 'Old-Age, Survivors, and Disability Insurance — 6.2% tax on wages up to an annual wage base ($176,100 in 2025). Capped, unlike Medicare.', diff: 2 },
+  { id: 23, term: 'Medicare Tax', def: '1.45% tax on ALL wages with no cap, paid by both employee and employer. Funds Medicare hospital insurance.', diff: 2 },
+  { id: 24, term: 'Additional Medicare Tax', def: 'Extra 0.9% withheld on employee wages over $200,000. Employee-only — there is NO employer match. Frequently missed in setups.', diff: 2 },
+  { id: 25, term: 'FIT', def: 'Federal Income Tax withholding — calculated from the employee\'s W-4 elections plus IRS withholding tables (Pub 15-T). Reconciled annually on the 1040.', diff: 2 },
+  { id: 26, term: 'SIT', def: 'State Income Tax withholding. Rules vary by state. Nine states have no income tax: AK, FL, NV, NH, SD, TN, TX, WA, WY.', diff: 2 },
+  { id: 27, term: 'Local Income Tax', def: 'Tax levied by a city, county, or school district. Common in PA (EIT/LST), OH (RITA/CCA), KY occupational taxes, NYC, and parts of MI/IN/MD.', diff: 2 },
+  { id: 28, term: 'FUTA', def: 'Federal Unemployment Tax Act — employer-only tax of 6.0% on the first $7,000 of each employee\'s wages, but typically 0.6% net after the state SUTA credit.', diff: 2 },
+  { id: 29, term: 'SUTA / SUI', def: "State Unemployment Tax / State Unemployment Insurance — employer-paid in most states (employee-paid in AK, NJ, PA). Rate varies by employer's claim history.", diff: 2 },
+  { id: 30, term: '401(k)', def: 'Employer-sponsored retirement plan. Employee contributions are pre-tax (or Roth post-tax). 2025 elective-deferral limit: $23,500 (under 50). Often paired with employer match.', diff: 2 },
+  { id: 31, term: 'Roth 401(k)', def: 'A 401(k) where contributions are POST-tax (no immediate tax break) but qualified withdrawals in retirement are tax-free. Same contribution limits as traditional.', diff: 2 },
+  { id: 32, term: '403(b)', def: 'Like a 401(k), but for tax-exempt orgs: public schools, churches, hospitals, non-profits. Similar mechanics, slightly different rules.', diff: 2 },
+  { id: 33, term: 'HSA', def: 'Health Savings Account — pre-tax savings for medical expenses, paired with a qualified high-deductible health plan (HDHP). Triple tax-advantaged.', diff: 2 },
+  { id: 34, term: 'FSA', def: 'Flexible Spending Account — pre-tax money set aside for medical or dependent-care expenses. "Use it or lose it" by year-end (with limited carryover).', diff: 2 },
+  { id: 35, term: 'Section 125 / Cafeteria Plan', def: 'IRS code section that lets employees pay for qualified benefits (health, FSA, HSA, etc.) with pre-tax dollars. The legal wrapper that makes pre-tax benefits work.', diff: 2 },
+  { id: 36, term: 'Garnishment', def: 'Court- or agency-ordered withholding from wages to pay a debt: creditor judgment, child support, student loan, or tax levy. CCPA limits how much can be taken.', diff: 2 },
+  { id: 37, term: 'IWO', def: "Income Withholding Order — the standard federal form requiring an employer to deduct child support from an employee's wages and send it to the state disbursement unit.", diff: 2 },
+  { id: 38, term: 'Tax Levy', def: 'IRS or state seizure of wages to satisfy unpaid taxes. The IRS uses Form 668-W. Takes priority over most other garnishments.', diff: 2 },
+  { id: 39, term: 'ACH', def: 'Automated Clearing House — the U.S. electronic network banks use for batched transfers. The plumbing behind direct deposit and federal tax payments.', diff: 2 },
+  { id: 40, term: 'Imputed Income', def: 'Non-cash compensation that is still taxable. Examples: personal use of a company car, GTL coverage over $50K, domestic-partner health benefits.', diff: 2 },
+  { id: 41, term: 'GTL', def: 'Group Term Life insurance. The first $50,000 of employer-provided coverage is tax-free; the imputed value of coverage above that is taxable income (IRS Table I rates).', diff: 2 },
+  { id: 42, term: "Workers' Comp", def: 'State-mandated insurance covering work-related injuries. Premium is wages × class-code rate; codes vary by job duty (NCCI codes in most states).', diff: 2 },
+  { id: 43, term: 'Reciprocity', def: 'Agreement between two states to tax cross-border employees only in their state of residence, not where they work. Common between PA/NJ, IN/KY, etc.', diff: 2 },
+  { id: 44, term: 'GL Mapping', def: 'Telling the payroll system which General Ledger account each pay item (wages, taxes, deductions) should post to. A core piece of any payroll implementation.', diff: 2 },
+  { id: 45, term: 'Fringe Benefits', def: 'Non-wage compensation: insurance, parking, tuition, transit, gym. Some are tax-free (health insurance), some taxable (most cash equivalents). See IRS Pub 15-B.', diff: 2 },
+
+  // Advanced
+  { id: 46, term: 'Schedule Depositor', def: 'Frequency at which an employer must deposit federal payroll taxes — monthly, semiweekly, or next-day. Determined by the prior 12-month "lookback period" liability.', diff: 3 },
+  { id: 47, term: 'Form 941', def: 'Quarterly federal payroll tax return reporting wages, FIT withheld, and both halves of FICA. Reconciles deposits made during the quarter.', diff: 3 },
+  { id: 48, term: 'Form 940', def: 'Annual federal return for FUTA (unemployment) tax. Filed by January 31 for the prior year.', diff: 3 },
+  { id: 49, term: 'W-3', def: 'Transmittal form summarizing all W-2s sent to the Social Security Administration. The "envelope" cover sheet for the W-2 batch.', diff: 3 },
+  { id: 50, term: 'Form 1095-C', def: 'ACA form reporting health coverage offered to full-time employees. Required from Applicable Large Employers (ALEs).', diff: 3 },
+  { id: 51, term: 'ALE', def: 'Applicable Large Employer — 50+ full-time-equivalent employees averaged over the prior calendar year. Triggers the ACA employer mandate and 1095-C reporting.', diff: 3 },
+  { id: 52, term: 'New Hire Reporting', def: 'Required state report of every new (or rehired) employee within ~20 days. States feed this to the federal directory used for child-support enforcement.', diff: 3 },
+  { id: 53, term: 'SUI Experience Rating', def: "Each employer's SUI rate is adjusted annually based on its history of unemployment claims. New employers get a flat 'new employer rate' for the first few years.", diff: 3 },
+  { id: 54, term: 'Tip Credit', def: 'FLSA provision letting employers pay tipped employees a lower direct cash wage (federal: $2.13/hr) and count tips toward minimum wage — up to a $5.12/hr tip credit.', diff: 3 },
+  { id: 55, term: 'Safe Harbor 401(k)', def: 'A 401(k) plan design that automatically passes non-discrimination testing in exchange for a required, immediately-vested employer contribution.', diff: 3 },
+  { id: 56, term: 'HCE', def: 'Highly Compensated Employee — earned over an annual threshold (~$155K) in the lookback year OR owns >5% of the company. Limits deferrals into a non-safe-harbor 401(k).', diff: 3 },
+  { id: 57, term: 'ERISA', def: 'Employee Retirement Income Security Act — federal law governing private retirement and welfare benefit plans. Sets fiduciary, disclosure, and reporting standards.', diff: 3 },
+  { id: 58, term: 'Non-discrimination Testing', def: "Annual 401(k) tests (ADP, ACP, Top-Heavy) ensuring deferrals and benefits don't disproportionately favor HCEs and owners over rank-and-file employees.", diff: 3 },
+  { id: 59, term: 'True-up', def: "A year-end employer match that 'trues up' employees who hit their deferral limit early in the year and would otherwise have lost match on later paychecks.", diff: 3 },
+  { id: 60, term: 'Catch-up Contribution', def: 'Extra 401(k) contribution allowed for employees 50+ ($7,500 in 2025). On top of the regular elective-deferral limit.', diff: 3 },
+  { id: 61, term: 'Retro Pay', def: 'Pay owed for a prior pay period — usually because of a late-applied raise, missed hours, or correction. Calculated as the difference between what was paid and what should have been.', diff: 3 },
+  { id: 62, term: 'Gross-up', def: 'Adding extra pay so that the NET (after taxes) equals a target amount. Common for relocation reimbursements, sign-on bonuses, and any promised "tax-free" payment.', diff: 3 },
+  { id: 63, term: 'Supplemental Wages', def: 'Bonuses, commissions, severance, and other irregular wages. Federal withholding uses either a flat 22% (under $1M) or the aggregate method.', diff: 3 },
+  { id: 64, term: 'Aggregate Method', def: 'For supplemental wages: combine the supplemental amount with the most recent regular wages and withhold using standard W-4 tables. Alternative to the flat 22% rate.', diff: 3 },
+  { id: 65, term: 'Third-party Sick Pay', def: 'Disability or sick pay made by an insurer (not the employer). Has special W-2 reporting (Box 13 checked) and FICA-handling rules depending on who paid the premium.', diff: 3 },
+  { id: 66, term: 'Davis-Bacon / Prevailing Wage', def: 'Federal law requiring contractors on federally-funded construction projects (>$2,000) to pay locally-prevailing wages and fringe benefits.', diff: 3 },
+  { id: 67, term: 'Certified Payroll', def: 'Weekly WH-347 form contractors must submit on Davis-Bacon and similar projects, certifying that prevailing wages were paid. Contains employee-by-employee detail.', diff: 3 },
+  { id: 68, term: 'Common Paymaster', def: "When two related corporations share an employee, one entity can pay all the wages so FICA/FUTA wage bases aren't restarted for each entity. Saves employer tax.", diff: 3 },
+  { id: 69, term: 'Section 132 Commuter Benefits', def: 'Pre-tax transit and parking benefits (around $315/month each, indexed annually). Employees pay for transit passes or parking with pre-tax dollars.', diff: 3 },
+  { id: 70, term: 'PA Act 32', def: "Pennsylvania law requiring employers to withhold local Earned Income Tax (EIT) at the HIGHER of the work-location rate or the employee's residence rate, remitted through one of the state's tax collection districts.", diff: 3 },
+];
+
+const STORAGE_KEY = 'payroll-cards-stats-v1';
+const SETTINGS_KEY = 'payroll-cards-settings-v1';
+
+function loadStats() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+function saveStats() { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); }
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    if (s) return s;
+  } catch {}
+  return { d1: true, d2: true, d3: false, problemOnly: false };
+}
+function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+
+let stats = loadStats();
+let settings = loadSettings();
+let recentIds = [];
+let currentCard = null;
+let flipped = false;
+let view = 'card';
+
+function eligibleCards() {
+  return TERMS.filter(t => {
+    const diffOk = (t.diff === 1 && settings.d1) || (t.diff === 2 && settings.d2) || (t.diff === 3 && settings.d3);
+    if (!diffOk) return false;
+    if (settings.problemOnly) {
+      const s = stats[t.id];
+      if (!s || s.w === 0) return false;
+    }
+    return true;
+  });
+}
+
+function weightFor(card) {
+  const s = stats[card.id] || { c: 0, w: 0 };
+  let w = 1 + s.w * 2 - Math.min(s.c * 0.3, 0.8);
+  if (recentIds.includes(card.id)) w *= 0.05;
+  return Math.max(w, 0.05);
+}
+
+function pickNext() {
+  const pool = eligibleCards();
+  if (!pool.length) return null;
+  if (pool.length === 1) return pool[0];
+  const weights = pool.map(weightFor);
+  const total = weights.reduce((a,b) => a+b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < pool.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return pool[i];
+  }
+  return pool[pool.length - 1];
+}
+
+function recordAnswer(known) {
+  if (!currentCard) return;
+  const s = stats[currentCard.id] || { c: 0, w: 0 };
+  if (known) s.c++; else s.w++;
+  s.t = Date.now();
+  stats[currentCard.id] = s;
+  saveStats();
+  recentIds.push(currentCard.id);
+  if (recentIds.length > 5) recentIds.shift();
+  next();
+}
+
+function next() {
+  flipped = false;
+  currentCard = pickNext();
+  render();
+}
+
+function flipCard() {
+  if (!currentCard) return;
+  flipped = !flipped;
+  render();
+}
+
+function summaryStats() {
+  const ids = Object.keys(stats);
+  let totalC = 0, totalW = 0, problems = 0;
+  for (const id of ids) {
+    totalC += stats[id].c;
+    totalW += stats[id].w;
+    if (stats[id].w > 0 && stats[id].w >= stats[id].c) problems++;
+  }
+  return { totalC, totalW, problems, total: totalC + totalW };
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (view === 'card') app.innerHTML = renderCard();
+  else if (view === 'settings') app.innerHTML = renderSettings();
+  else if (view === 'problems') app.innerHTML = renderProblems();
+  attachHandlers();
+}
+
+function renderCard() {
+  const stat = summaryStats();
+  const accuracy = stat.total ? Math.round(100 * stat.totalC / stat.total) : 0;
+  if (!currentCard) {
+    return `
+      <div class="header">
+        <div></div>
+        <div class="title">Payroll Cards</div>
+        <button class="icon-btn" data-action="settings">⚙</button>
+      </div>
+      <div class="main">
+        <div class="empty">No cards match your filters.<br><br>Open settings and enable at least one difficulty (or turn off "problem words only").</div>
+      </div>
+    `;
+  }
+  const diffLabel = ['', 'Beginner', 'Intermediate', 'Advanced'][currentCard.diff];
+  return `
+    <div class="header">
+      <div>${stat.total} answers · ${accuracy}%</div>
+      <button class="icon-btn" data-action="settings">⚙</button>
+    </div>
+    <div class="main">
+      <div class="card-container">
+        <div class="card${flipped ? ' flipped' : ''}" data-action="flip">
+          <div class="face front">
+            <div class="diff-pill diff-${currentCard.diff}">${diffLabel}</div>
+            <div class="term">${escapeHtml(currentCard.term)}</div>
+            <div class="tap-hint">Tap to reveal</div>
+          </div>
+          <div class="face back">
+            <div class="diff-pill diff-${currentCard.diff}">${diffLabel}</div>
+            <div class="term-back">${escapeHtml(currentCard.term)}</div>
+            <div class="def">${escapeHtml(currentCard.def)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn bad" data-action="wrong" ${flipped ? '' : 'disabled'}>Didn't know</button>
+        <button class="btn good" data-action="right" ${flipped ? '' : 'disabled'}>Knew it</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderSettings() {
+  const stat = summaryStats();
+  const accuracy = stat.total ? Math.round(100 * stat.totalC / stat.total) : 0;
+  const eligible = eligibleCards().length;
+  return `
+    <div class="header">
+      <div style="width:36px"></div>
+      <div class="title">Settings</div>
+      <button class="icon-btn" data-action="back">×</button>
+    </div>
+    <div class="main">
+      <div class="scroll">
+        <div class="section-label">Difficulty</div>
+        <div class="group">
+          <div class="row" data-action="toggle" data-key="d1"><span>Beginner</span><div class="toggle ${settings.d1 ? 'on' : ''}"></div></div>
+          <div class="row" data-action="toggle" data-key="d2"><span>Intermediate</span><div class="toggle ${settings.d2 ? 'on' : ''}"></div></div>
+          <div class="row" data-action="toggle" data-key="d3"><span>Advanced</span><div class="toggle ${settings.d3 ? 'on' : ''}"></div></div>
+        </div>
+        <div class="section-label">Focus mode</div>
+        <div class="group">
+          <div class="row" data-action="toggle" data-key="problemOnly"><span>Only problem words</span><div class="toggle ${settings.problemOnly ? 'on' : ''}"></div></div>
+        </div>
+        <div class="section-label">Stats</div>
+        <div class="group">
+          <div class="row"><span>Cards in active pool</span><span class="muted">${eligible}</span></div>
+          <div class="row"><span>Total answers</span><span class="muted">${stat.total}</span></div>
+          <div class="row"><span>Accuracy</span><span class="muted">${accuracy}%</span></div>
+          <div class="row"><span>Problem words</span><span class="muted">${stat.problems}</span></div>
+        </div>
+        <div class="section-label">Lists</div>
+        <div class="group">
+          <div class="row" data-action="problems"><span>View problem words</span><span class="muted">›</span></div>
+        </div>
+        <div class="section-label">&nbsp;</div>
+        <div class="group">
+          <div class="row danger" data-action="reset"><span>Reset all progress</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderProblems() {
+  const list = TERMS
+    .map(t => ({ t, s: stats[t.id] || { c: 0, w: 0 } }))
+    .filter(x => x.s.w > 0)
+    .sort((a, b) => {
+      const aRate = a.s.w / (a.s.c + a.s.w);
+      const bRate = b.s.w / (b.s.c + b.s.w);
+      if (bRate !== aRate) return bRate - aRate;
+      return b.s.w - a.s.w;
+    });
+  let body;
+  if (!list.length) {
+    body = `<div class="empty">No problem words yet.<br><br>Cards you mark "Didn't know" will show up here, sorted by miss rate.</div>`;
+  } else {
+    body = `<div class="group">${list.map(({t, s}) => {
+      const total = s.c + s.w;
+      const acc = total ? Math.round(100 * s.c / total) : 0;
+      const accClass = acc >= 50 ? 'ok' : '';
+      return `<div class="row">
+        <div>
+          <div class="problem-name">${escapeHtml(t.term)}</div>
+          <div class="problem-stats">${s.c} right · ${s.w} wrong</div>
+        </div>
+        <div class="problem-acc ${accClass}">${acc}%</div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+  return `
+    <div class="header">
+      <button class="icon-btn" data-action="settings">‹</button>
+      <div class="title">Problem Words</div>
+      <div style="width:36px"></div>
+    </div>
+    <div class="main">
+      <div class="scroll">${body}</div>
+    </div>
+  `;
+}
+
+function attachHandlers() {
+  document.querySelectorAll('[data-action]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      const action = el.dataset.action;
+      if (action === 'flip') flipCard();
+      else if (action === 'right') recordAnswer(true);
+      else if (action === 'wrong') recordAnswer(false);
+      else if (action === 'settings') { view = 'settings'; render(); }
+      else if (action === 'back') { view = 'card'; if (!currentCard) next(); else render(); }
+      else if (action === 'problems') { view = 'problems'; render(); }
+      else if (action === 'toggle') {
+        const key = el.dataset.key;
+        settings[key] = !settings[key];
+        saveSettings();
+        if (view === 'card') next(); else render();
+      }
+      else if (action === 'reset') {
+        if (confirm('Reset all progress? This cannot be undone.')) {
+          stats = {};
+          saveStats();
+          render();
+        }
+      }
+    });
+  });
+}
+
+next();
+</script>
+</body>
+</html>
